@@ -5,11 +5,14 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   release_doctor:
     name: release doctor
     runs-on: ubuntu-latest
-    if: github.repository == 'limrun-inc/python-sdk' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please') || github.head_ref == 'next')
+    if: github.repository == 'limrun-inc/python-sdk' && (github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please'))
 
     steps:
       - uses: actions/checkout@v6
