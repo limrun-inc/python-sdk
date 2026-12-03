@@ -199,7 +199,7 @@ cache_fine_grained = true
 # result = ...
 # assert result is None
 # ```
-# Changing this codegen to make mypy happy would increase complexity
+# Changing these tests to make mypy happy would increase complexity
 # and would not be worth it.
 disable_error_code = "func-returns-value,overload-cannot-match"
 

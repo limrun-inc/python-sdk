@@ -34,13 +34,11 @@ $ pip install -r requirements-dev.lock
 
 ## Modifying/Adding code
 
-Most of the SDK is generated code. Modifications to code will be persisted between generations, but may
-result in merge conflicts between manual patches and changes from the generator. The generator will never
-modify the contents of the `src/limrun_api/lib/` and `examples/` directories.
+This SDK is maintained by hand. Propose changes through pull requests.
 
 ## Adding and running examples
 
-All files in the `examples/` directory are not modified by the generator and can be freely edited or added to.
+Add examples to the `examples/` directory.
 
 ```py
 # add an example to examples/<your-example>.py
