@@ -1,5 +1,3 @@
-# File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
-
 from __future__ import annotations
 
 import gc
@@ -167,13 +165,13 @@ class TestLimrun:
         assert copied.default_headers["X-Foo"] == "bar"
 
         # merges already given headers
-        copied = client.copy(default_headers={"X-Bar": "stainless"})
+        copied = client.copy(default_headers={"X-Bar": "example"})
         assert copied.default_headers["X-Foo"] == "bar"
-        assert copied.default_headers["X-Bar"] == "stainless"
+        assert copied.default_headers["X-Bar"] == "example"
 
         # uses new values for any already given headers
-        copied = client.copy(default_headers={"X-Foo": "stainless"})
-        assert copied.default_headers["X-Foo"] == "stainless"
+        copied = client.copy(default_headers={"X-Foo": "example"})
+        assert copied.default_headers["X-Foo"] == "example"
 
         # set_default_headers
 
@@ -202,14 +200,14 @@ class TestLimrun:
         assert _get_params(copied)["foo"] == "bar"
 
         # merges already given params
-        copied = client.copy(default_query={"bar": "stainless"})
+        copied = client.copy(default_query={"bar": "example"})
         params = _get_params(copied)
         assert params["foo"] == "bar"
-        assert params["bar"] == "stainless"
+        assert params["bar"] == "example"
 
         # uses new values for any already given headers
-        copied = client.copy(default_query={"foo": "stainless"})
-        assert _get_params(copied)["foo"] == "stainless"
+        copied = client.copy(default_query={"foo": "example"})
+        assert _get_params(copied)["foo"] == "example"
 
         # set_default_query
 
@@ -386,12 +384,12 @@ class TestLimrun:
             api_key=api_key,
             _strict_response_validation=True,
             default_headers={
-                "X-Foo": "stainless",
+                "X-Foo": "example",
                 "X-Stainless-Lang": "my-overriding-header",
             },
         )
         request = test_client2._build_request(FinalRequestOptions(method="get", url="/foo"))
-        assert request.headers.get("x-foo") == "stainless"
+        assert request.headers.get("x-foo") == "example"
         assert request.headers.get("x-stainless-lang") == "my-overriding-header"
 
         test_client.close()
@@ -1087,13 +1085,13 @@ class TestAsyncLimrun:
         assert copied.default_headers["X-Foo"] == "bar"
 
         # merges already given headers
-        copied = client.copy(default_headers={"X-Bar": "stainless"})
+        copied = client.copy(default_headers={"X-Bar": "example"})
         assert copied.default_headers["X-Foo"] == "bar"
-        assert copied.default_headers["X-Bar"] == "stainless"
+        assert copied.default_headers["X-Bar"] == "example"
 
         # uses new values for any already given headers
-        copied = client.copy(default_headers={"X-Foo": "stainless"})
-        assert copied.default_headers["X-Foo"] == "stainless"
+        copied = client.copy(default_headers={"X-Foo": "example"})
+        assert copied.default_headers["X-Foo"] == "example"
 
         # set_default_headers
 
@@ -1122,14 +1120,14 @@ class TestAsyncLimrun:
         assert _get_params(copied)["foo"] == "bar"
 
         # merges already given params
-        copied = client.copy(default_query={"bar": "stainless"})
+        copied = client.copy(default_query={"bar": "example"})
         params = _get_params(copied)
         assert params["foo"] == "bar"
-        assert params["bar"] == "stainless"
+        assert params["bar"] == "example"
 
         # uses new values for any already given headers
-        copied = client.copy(default_query={"foo": "stainless"})
-        assert _get_params(copied)["foo"] == "stainless"
+        copied = client.copy(default_query={"foo": "example"})
+        assert _get_params(copied)["foo"] == "example"
 
         # set_default_query
 
@@ -1310,12 +1308,12 @@ class TestAsyncLimrun:
             api_key=api_key,
             _strict_response_validation=True,
             default_headers={
-                "X-Foo": "stainless",
+                "X-Foo": "example",
                 "X-Stainless-Lang": "my-overriding-header",
             },
         )
         request = test_client2._build_request(FinalRequestOptions(method="get", url="/foo"))
-        assert request.headers.get("x-foo") == "stainless"
+        assert request.headers.get("x-foo") == "example"
         assert request.headers.get("x-stainless-lang") == "my-overriding-header"
 
         await test_client.close()
