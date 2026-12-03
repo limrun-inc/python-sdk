@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/limrun-inc/python-sdk/compare/v0.10.0...v0.10.1) (2026-12-03)
+
+
+### Chores
+
+* remove leftover Stainless references ([#16](https://github.com/limrun-inc/python-sdk/issues/16)) ([1c1b7bb](https://github.com/limrun-inc/python-sdk/commit/1c1b7bb2c6e0b5c519385adda975a9e02a13e5cf))
+
 ## 0.10.0 (2026-04-11)
 
 Full Changelog: [v0.9.0...v0.10.0](https://github.com/limrun-inc/python-sdk/compare/v0.9.0...v0.10.0)
