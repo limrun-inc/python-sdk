@@ -1,3 +1,5 @@
+![Limrun Python SDK](https://raw.githubusercontent.com/limrun-inc/python-sdk/main/.github/cover.png)
+
 # Limrun Python API library
 
 <!-- prettier-ignore -->
