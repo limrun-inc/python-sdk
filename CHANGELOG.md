@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.2](https://github.com/limrun-inc/python-sdk/compare/v0.10.1...v0.10.2) (2026-12-08)
+
+
+### Documentation
+
+* add a cover image to the README ([#19](https://github.com/limrun-inc/python-sdk/issues/19)) ([0127c0c](https://github.com/limrun-inc/python-sdk/commit/0127c0c729c46fb379af874b5bc1ed6c612def38))
+
 ## [0.10.1](https://github.com/limrun-inc/python-sdk/compare/v0.10.0...v0.10.1) (2026-12-03)
 
 
