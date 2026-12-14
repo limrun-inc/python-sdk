@@ -87,6 +87,7 @@ from ._exceptions import (
     APIResponseValidationError,
 )
 from ._utils._json import openapi_dumps
+from ._workload_identity import ExchangeError
 
 log: logging.Logger = logging.getLogger(__name__)
 
@@ -987,9 +988,20 @@ class SyncAPIClient(BaseClient[httpx.Client, Stream[Any]]):
         retries_taken = 0
         for retries_taken in range(max_retries + 1):
             options = model_copy(input_options)
-            options = self._prepare_options(options)
-
             remaining_retries = max_retries - retries_taken
+            try:
+                options = self._prepare_options(options)
+            except (APIConnectionError, ExchangeError) as exchange_error:
+                exchange_response = exchange_error.response if isinstance(exchange_error, ExchangeError) else None
+                if not remaining_retries or (
+                    exchange_response is not None and not self._should_retry(exchange_response)
+                ):
+                    raise
+                self._sleep_for_retry(
+                    retries_taken=retries_taken, max_retries=max_retries, options=options, response=exchange_response
+                )
+                continue
+
             request = self._build_request(options, retries_taken=retries_taken)
             self._prepare_request(request)
 
@@ -1571,9 +1583,20 @@ class AsyncAPIClient(BaseClient[httpx.AsyncClient, AsyncStream[Any]]):
         retries_taken = 0
         for retries_taken in range(max_retries + 1):
             options = model_copy(input_options)
-            options = await self._prepare_options(options)
-
             remaining_retries = max_retries - retries_taken
+            try:
+                options = await self._prepare_options(options)
+            except (APIConnectionError, ExchangeError) as exchange_error:
+                exchange_response = exchange_error.response if isinstance(exchange_error, ExchangeError) else None
+                if not remaining_retries or (
+                    exchange_response is not None and not self._should_retry(exchange_response)
+                ):
+                    raise
+                await self._sleep_for_retry(
+                    retries_taken=retries_taken, max_retries=max_retries, options=options, response=exchange_response
+                )
+                continue
+
             request = self._build_request(options, retries_taken=retries_taken)
             await self._prepare_request(request)
 

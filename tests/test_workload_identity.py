@@ -381,3 +381,52 @@ def test_copy_to_injected_discards_environment_source(
     assert injected.workload_token_injected
     assert injected.with_options(timeout=1)._workload_identity is injected._workload_identity
     assert original.workload_token or original.workload_token_file
+
+
+def test_exchange_and_api_share_retry_budget(federation_env: Path) -> None:
+    from limrun_api import APIConnectionError
+
+    calls: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.host)
+        if len(calls) == 1:
+            return httpx.Response(503, headers={"retry-after-ms": "1"})
+        if len(calls) == 2:
+            return httpx.Response(
+                200, json={"access_token": "lim_st_session", "token_type": "Bearer", "expires_in": 300}
+            )
+        raise httpx.ConnectError("unavailable", request=request)
+
+    with Limrun(
+        workload_token_file=str(federation_env),
+        max_retries=1,
+        http_client=httpx.Client(transport=httpx.MockTransport(handle)),
+    ) as client:
+        with pytest.raises(APIConnectionError):
+            client.android_instances.list()
+    assert calls[:2] == ["sts.example.com", "sts.example.com"]
+    assert len(calls) == 3 and calls[2] != "sts.example.com"
+
+
+@pytest.mark.asyncio
+async def test_async_exchange_timeout(federation_env: Path) -> None:
+    from limrun_api import APITimeoutError
+
+    calls = 0
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        assert request.url.host == "sts.example.com"
+        raise httpx.ReadTimeout("timeout", request=request)
+
+    async with AsyncLimrun(
+        workload_token_file=str(federation_env),
+        max_retries=1,
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handle)),
+    ) as client:
+        with pytest.raises(APITimeoutError) as error:
+            await client.android_instances.list()
+        assert not error.value.request.content
+    assert calls == 2

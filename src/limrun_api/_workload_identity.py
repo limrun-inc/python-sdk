@@ -11,6 +11,8 @@ import anyio
 import httpx
 from anyio.to_thread import run_sync
 
+from ._exceptions import APITimeoutError, APIConnectionError
+
 WorkloadToken = Union[str, Callable[[], str]]
 """A workload JWT, or a callable that returns the current one for every exchange."""
 
@@ -77,9 +79,16 @@ def _identity_form(identity: object, binding: str, injected: bool = False) -> Di
     return form
 
 
+class ExchangeError(RuntimeError):
+    def __init__(self, response: httpx.Response) -> None:
+        super().__init__(f"Workload token exchange returned HTTP {response.status_code}")
+        # Keep retry metadata without retaining the workload JWT in the request.
+        self.response = httpx.Response(response.status_code, headers=response.headers)
+
+
 def _session(response: httpx.Response, started: float) -> Tuple[str, float]:
     if response.status_code != 200:
-        raise RuntimeError(f"Workload token exchange returned HTTP {response.status_code}")
+        raise ExchangeError(response)
     try:
         result = response.json()
         token = result["access_token"]
@@ -127,7 +136,12 @@ class WorkloadIdentity:
                 return self.session
             form = _identity_form(None if self.injected else self._identity(), self.binding, self.injected)
             started = time.monotonic()
-            response = client.post(self.endpoint, data=form, timeout=30, follow_redirects=False)
+            try:
+                response = client.post(self.endpoint, data=form, timeout=30, follow_redirects=False)
+            except httpx.TimeoutException:
+                raise APITimeoutError(request=httpx.Request("POST", self.endpoint)) from None
+            except httpx.RequestError:
+                raise APIConnectionError(request=httpx.Request("POST", self.endpoint)) from None
             self.session, self.refresh_at = _session(response, started)
             return self.session
 
@@ -166,6 +180,11 @@ class AsyncWorkloadIdentity:
                 return self.session
             form = _identity_form(None if self.injected else await self._identity(), self.binding, self.injected)
             started = time.monotonic()
-            response = await client.post(self.endpoint, data=form, timeout=30, follow_redirects=False)
+            try:
+                response = await client.post(self.endpoint, data=form, timeout=30, follow_redirects=False)
+            except httpx.TimeoutException:
+                raise APITimeoutError(request=httpx.Request("POST", self.endpoint)) from None
+            except httpx.RequestError:
+                raise APIConnectionError(request=httpx.Request("POST", self.endpoint)) from None
             self.session, self.refresh_at = _session(response, started)
             return self.session
